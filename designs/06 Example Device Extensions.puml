@@ -22,8 +22,8 @@ package "extension: blauberg-mvhr" {
 note bottom of BlaubergMVHR
   Rich sensor + actuator + alarms device.
   Uses coils, discrete inputs and input
-  registers together (see docs/reference/
-  modbus/blauberg-mobus-table.md).
+  registers together (see docs/reference/README.md
+  for the Blauberg table in OODesigns/docs).
 end note
 
 package "extension: modbus-temp-sensor" {
