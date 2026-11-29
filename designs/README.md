@@ -77,7 +77,8 @@ PlantUML designs for a device communication abstraction layer with a **provider 
 
 ## Operating the MVHR
 
-The [MVHR control overview](../docs/reference/mvhr-control-overview.md) explains
+The [MVHR control overview](https://github.com/OODesigns/docs/blob/main/reference/mvhr-control-overview.md)
+(now in OODesigns/docs; see the [reference pointer](../docs/reference/README.md)) explains
 the S21 power, fan and weekly-temperature controls, the intended application API,
 and which parts remain design-only.
 
