@@ -7,18 +7,18 @@ import com.oodesigns.devicecomms.device.sensors.profile.SensorMeasurementRange;
 import com.oodesigns.devicecomms.device.sensors.reading.ParticulateMatterReading;
 import com.oodesigns.devicecomms.device.sensors.reading.SensorChannelReader;
 import com.oodesigns.devicecomms.device.sensors.reading.SensorReading;
-import com.oodesigns.devicecomms.device.waveshare.analoginput.port.AnalogInputReader;
+import com.oodesigns.devicecomms.device.sensors.input.AnalogInputChannelPort;
 import com.oodesigns.devicecomms.domain.Response;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 
 public final class ParticulateMatterSensor {
-    private final AnalogInputReader inputReader;
+    private final AnalogInputChannelPort inputReader;
     private final SensorChannelProfile channel;
     private final ParticulateRange range;
     private final ParticulateSize particleSize;
 
-    public ParticulateMatterSensor(final AnalogInputReader inputReader,
+    public ParticulateMatterSensor(final AnalogInputChannelPort inputReader,
                                    final SensorChannelProfile channel,
                                    final ParticulateRange range,
                                    final ParticulateSize particleSize) {
@@ -44,7 +44,7 @@ public final class ParticulateMatterSensor {
         }));
     }
 
-    AnalogInputReader inputReader() {
+    AnalogInputChannelPort inputReader() {
         return inputReader;
     }
 }

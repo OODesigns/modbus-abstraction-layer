@@ -6,17 +6,17 @@ import com.oodesigns.devicecomms.device.sensors.profile.SensorMeasurementRange;
 import com.oodesigns.devicecomms.device.sensors.reading.CarbonDioxideReadingPpm;
 import com.oodesigns.devicecomms.device.sensors.reading.SensorChannelReader;
 import com.oodesigns.devicecomms.device.sensors.reading.SensorReading;
-import com.oodesigns.devicecomms.device.waveshare.analoginput.port.AnalogInputReader;
+import com.oodesigns.devicecomms.device.sensors.input.AnalogInputChannelPort;
 import com.oodesigns.devicecomms.domain.Response;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 
 public final class CarbonDioxideSensor {
-    private final AnalogInputReader inputReader;
+    private final AnalogInputChannelPort inputReader;
     private final SensorChannelProfile channel;
     private final CarbonDioxideRange range;
 
-    public CarbonDioxideSensor(final AnalogInputReader inputReader,
+    public CarbonDioxideSensor(final AnalogInputChannelPort inputReader,
                                final SensorChannelProfile channel,
                                final CarbonDioxideRange range) {
         this.inputReader = Objects.requireNonNull(inputReader, "inputReader");
@@ -39,7 +39,7 @@ public final class CarbonDioxideSensor {
         }));
     }
 
-    AnalogInputReader inputReader() {
+    AnalogInputChannelPort inputReader() {
         return inputReader;
     }
 }

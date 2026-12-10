@@ -4,8 +4,8 @@ import com.oodesigns.devicecomms.device.sensors.HumiditySensor;
 import com.oodesigns.devicecomms.device.sensors.TemperatureSensor;
 import com.oodesigns.devicecomms.device.sensors.profile.SensorIdentity;
 import com.oodesigns.devicecomms.device.sensors.profile.TemperatureHumiditySensorProfile;
-import com.oodesigns.devicecomms.device.waveshare.analoginput.value.AnalogChannelNumber;
-import com.oodesigns.devicecomms.device.waveshare.analoginput.port.AnalogInputReader;
+import com.oodesigns.devicecomms.device.sensors.input.AnalogInputChannel;
+import com.oodesigns.devicecomms.device.sensors.input.AnalogInputChannelPort;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -15,7 +15,7 @@ public final class TemperatureHumiditySensors {
     private final Map<SensorIdentity, TemperatureSensor> temperatures;
     private final Map<SensorIdentity, HumiditySensor> humidities;
 
-    public TemperatureHumiditySensors(final AnalogInputReader inputReader,
+    public TemperatureHumiditySensors(final AnalogInputChannelPort inputReader,
                                       final List<TemperatureHumiditySensorProfile> profiles) {
         Objects.requireNonNull(inputReader, "inputReader");
         final List<TemperatureHumiditySensorProfile> configuredProfiles = List.copyOf(profiles);
@@ -34,7 +34,7 @@ public final class TemperatureHumiditySensors {
     }
 
     private static Map<SensorIdentity, TemperatureSensor> temperatureSensors(
-            final AnalogInputReader inputReader, final List<TemperatureHumiditySensorProfile> profiles) {
+            final AnalogInputChannelPort inputReader, final List<TemperatureHumiditySensorProfile> profiles) {
         final Map<SensorIdentity, TemperatureSensor> sensors = new HashMap<>();
         profiles.forEach(profile -> {
             final var channel = profile.temperatureChannelProfile();
@@ -44,7 +44,7 @@ public final class TemperatureHumiditySensors {
     }
 
     private static Map<SensorIdentity, HumiditySensor> humiditySensors(
-            final AnalogInputReader inputReader, final List<TemperatureHumiditySensorProfile> profiles) {
+            final AnalogInputChannelPort inputReader, final List<TemperatureHumiditySensorProfile> profiles) {
         final Map<SensorIdentity, HumiditySensor> sensors = new HashMap<>();
         profiles.forEach(profile -> {
             final var channel = profile.humidityChannelProfile();
@@ -63,7 +63,7 @@ public final class TemperatureHumiditySensors {
     }
 
     private static void requireUniqueChannels(final List<TemperatureHumiditySensorProfile> profiles) {
-        final List<AnalogChannelNumber> channels = profiles.stream()
+        final List<AnalogInputChannel> channels = profiles.stream()
                 .flatMap(profile -> List.of(profile.temperatureChannel(), profile.humidityChannel()).stream())
                 .toList();
         if (channels.stream().distinct().count() != channels.size()) {

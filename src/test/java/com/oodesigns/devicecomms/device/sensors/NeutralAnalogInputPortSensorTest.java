@@ -1,0 +1,77 @@
+package com.oodesigns.devicecomms.device.sensors;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import com.oodesigns.devicecomms.device.sensors.input.AnalogInputChannel;
+import com.oodesigns.devicecomms.device.sensors.input.AnalogInputChannelPort;
+import com.oodesigns.devicecomms.device.sensors.input.AnalogInputMode;
+import com.oodesigns.devicecomms.device.sensors.input.AnalogInputReading;
+import com.oodesigns.devicecomms.device.sensors.profile.ElectricalSignalMode;
+import com.oodesigns.devicecomms.device.sensors.profile.SensorChannelProfile;
+import com.oodesigns.devicecomms.device.sensors.profile.SensorIdentity;
+import com.oodesigns.devicecomms.device.sensors.profile.SensorLocation;
+import com.oodesigns.devicecomms.device.sensors.profile.SensorMeasurementRange;
+import com.oodesigns.devicecomms.device.sensors.profile.SensorName;
+import com.oodesigns.devicecomms.device.sensors.profile.SensorSignalScale;
+import com.oodesigns.devicecomms.device.sensors.reading.RoomHumidityPercent;
+import com.oodesigns.devicecomms.device.sensors.reading.SensorReading;
+import com.oodesigns.devicecomms.domain.Response;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import org.junit.jupiter.api.Test;
+
+/**
+ * Drives a sensor through a plain fake of the neutral analogue-input port; no vendor board types are involved.
+ */
+class NeutralAnalogInputPortSensorTest {
+    private static final SensorIdentity TEST_IDENTITY =
+            new SensorIdentity(new SensorName("test-humidity"), new SensorLocation("test-location"));
+    private static final AnalogInputChannel TEST_CHANNEL = new AnalogInputChannel(2);
+
+    @Test
+    void humiditySensorReadsOnlyItsConfiguredChannelFromTheNeutralPort() {
+        final List<AnalogInputChannel> requested = new ArrayList<>();
+        final AnalogInputChannelPort port = channel -> {
+            requested.add(channel);
+            return CompletableFuture.completedFuture(
+                    Response.success(new AnalogInputReading(AnalogInputMode.CURRENT_OFFSET, 12000)));
+        };
+
+        final Response<SensorReading<RoomHumidityPercent>> result =
+                humidity(port, ElectricalSignalMode.CURRENT_4_TO_20).read().join();
+
+        assertEquals(Response.Status.OK, result.status());
+        assertEquals(new RoomHumidityPercent(50.0), result.value().value());
+        assertEquals(List.of(TEST_CHANNEL), requested);
+    }
+
+    @Test
+    void portReadingInADifferentModeIsReportedAsAModeMismatch() {
+        final AnalogInputChannelPort port = channel -> CompletableFuture.completedFuture(
+                Response.success(new AnalogInputReading(AnalogInputMode.VOLTAGE_OFFSET, 6000)));
+
+        final Response<SensorReading<RoomHumidityPercent>> result =
+                humidity(port, ElectricalSignalMode.VOLTAGE_0_TO_10).read().join();
+
+        assertEquals(Response.Status.EXCEPTION, result.status());
+        assertEquals("analog channel is configured for a different electrical range", result.details());
+    }
+
+    @Test
+    void portFailureDetailsReachTheSensorResult() {
+        final AnalogInputChannelPort port = channel -> CompletableFuture.completedFuture(
+                Response.failure("fake port fault"));
+
+        final Response<SensorReading<RoomHumidityPercent>> result =
+                humidity(port, ElectricalSignalMode.VOLTAGE_0_TO_10).read().join();
+
+        assertEquals(Response.Status.EXCEPTION, result.status());
+        assertEquals("fake port fault", result.details());
+    }
+
+    private static HumiditySensor humidity(final AnalogInputChannelPort port, final ElectricalSignalMode mode) {
+        return new HumiditySensor(port, new SensorChannelProfile(TEST_IDENTITY, TEST_CHANNEL,
+                new SensorSignalScale(mode, new SensorMeasurementRange(0, 100))));
+    }
+}

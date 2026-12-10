@@ -5,16 +5,16 @@ import com.oodesigns.devicecomms.device.sensors.profile.SensorMeasurementRange;
 import com.oodesigns.devicecomms.device.sensors.reading.RoomHumidityPercent;
 import com.oodesigns.devicecomms.device.sensors.reading.SensorChannelReader;
 import com.oodesigns.devicecomms.device.sensors.reading.SensorReading;
-import com.oodesigns.devicecomms.device.waveshare.analoginput.port.AnalogInputReader;
+import com.oodesigns.devicecomms.device.sensors.input.AnalogInputChannelPort;
 import com.oodesigns.devicecomms.domain.Response;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 
 public final class HumiditySensor {
-    private final AnalogInputReader inputReader;
+    private final AnalogInputChannelPort inputReader;
     private final SensorChannelProfile channel;
 
-    public HumiditySensor(final AnalogInputReader inputReader, final SensorChannelProfile channel) {
+    public HumiditySensor(final AnalogInputChannelPort inputReader, final SensorChannelProfile channel) {
         this.inputReader = Objects.requireNonNull(inputReader, "inputReader");
         this.channel = Objects.requireNonNull(channel, "channel");
         final SensorMeasurementRange range = channel.scale().measurementRange();
@@ -34,7 +34,7 @@ public final class HumiditySensor {
         }));
     }
 
-    AnalogInputReader inputReader() {
+    AnalogInputChannelPort inputReader() {
         return inputReader;
     }
 }

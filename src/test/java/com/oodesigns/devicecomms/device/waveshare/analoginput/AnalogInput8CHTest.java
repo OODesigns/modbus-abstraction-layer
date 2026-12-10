@@ -6,6 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.oodesigns.devicecomms.adapter.modbus.HoldingRegisterPoint;
 import com.oodesigns.devicecomms.adapter.modbus.InputRegisterPoint;
+import com.oodesigns.devicecomms.device.sensors.input.AnalogInputChannel;
+import com.oodesigns.devicecomms.device.sensors.input.AnalogInputMode;
+import com.oodesigns.devicecomms.device.sensors.input.AnalogInputReading;
 import com.oodesigns.devicecomms.device.waveshare.analoginput.profile.AnalogInputProfile;
 import com.oodesigns.devicecomms.device.waveshare.analoginput.port.AnalogInputReader;
 import com.oodesigns.devicecomms.device.waveshare.analoginput.query.ReadAnalogChannels;
@@ -163,6 +166,48 @@ class AnalogInput8CHTest {
 
         assertEquals(Response.Status.OK, result.status());
         assertEquals(8, result.value().channels().size());
+    }
+
+    @Test
+    void readChannelAdaptsEachWaveshareModeToTheNeutralReading() {
+        final RecordingCommunicationClient client = new RecordingCommunicationClient();
+        client.readResult = Response.success(snapshot(
+                new int[] {0, 1, 2, 3, 4, 0, 0, 0},
+                new int[] {2500, 3000, 12000, 16000, 2048, 0, 0, 0}));
+        final AnalogInput8CH reader = new AnalogInput8CH(client, new AnalogInputProfile(ModuleRevision.A));
+
+        assertEquals(new AnalogInputReading(AnalogInputMode.VOLTAGE_ZERO_BASED, 2500),
+                reader.readChannel(new AnalogInputChannel(1)).join().value());
+        assertEquals(new AnalogInputReading(AnalogInputMode.VOLTAGE_OFFSET, 3000),
+                reader.readChannel(new AnalogInputChannel(2)).join().value());
+        assertEquals(new AnalogInputReading(AnalogInputMode.CURRENT_ZERO_BASED, 12000),
+                reader.readChannel(new AnalogInputChannel(3)).join().value());
+        assertEquals(new AnalogInputReading(AnalogInputMode.CURRENT_OFFSET, 16000),
+                reader.readChannel(new AnalogInputChannel(4)).join().value());
+        assertEquals(new AnalogInputReading(AnalogInputMode.UNSCALED_CODE, 2048),
+                reader.readChannel(new AnalogInputChannel(5)).join().value());
+    }
+
+    @Test
+    void readChannelReportsChannelsTheBoardDoesNotHave() {
+        final RecordingCommunicationClient client = new RecordingCommunicationClient();
+        client.readResult = Response.success(snapshot(new int[8], new int[8]));
+        final AnalogInput8CH reader = new AnalogInput8CH(client, new AnalogInputProfile(ModuleRevision.A));
+
+        final Response<AnalogInputReading> missing = reader.readChannel(new AnalogInputChannel(9)).join();
+        final Response<AnalogInputReading> absent = reader.readChannel(null).join();
+
+        assertEquals("configured sensor channel is missing", missing.details());
+        assertEquals("analog input channel is required", absent.details());
+    }
+
+    @Test
+    void readChannelKeepsBoardReadFailureDetails() {
+        final RecordingCommunicationClient client = new RecordingCommunicationClient();
+        client.readResult = Response.failure("fake board fault");
+        final AnalogInput8CH reader = new AnalogInput8CH(client, new AnalogInputProfile(ModuleRevision.A));
+
+        assertEquals("fake board fault", reader.readChannel(new AnalogInputChannel(1)).join().details());
     }
 
     private static PointSnapshot snapshot(final int[] modes, final int[] readings) {

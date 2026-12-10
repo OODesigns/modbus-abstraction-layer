@@ -5,6 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.oodesigns.devicecomms.device.sensors.configuration.SensorComponentsConfiguration;
+import com.oodesigns.devicecomms.device.sensors.input.AnalogInputChannel;
+import com.oodesigns.devicecomms.device.sensors.input.AnalogInputChannelPort;
+import com.oodesigns.devicecomms.device.sensors.input.AnalogInputMode;
+import com.oodesigns.devicecomms.device.sensors.input.AnalogInputReading;
 import com.oodesigns.devicecomms.device.sensors.configuration.TemperatureHumiditySensorConfiguration;
 import com.oodesigns.devicecomms.device.sensors.configuration.TemperatureHumiditySensors;
 import com.oodesigns.devicecomms.device.sensors.profile.CarbonDioxideRange;
@@ -19,13 +23,6 @@ import com.oodesigns.devicecomms.device.sensors.profile.SensorMeasurementRange;
 import com.oodesigns.devicecomms.device.sensors.profile.SensorName;
 import com.oodesigns.devicecomms.device.sensors.profile.SensorSignalScale;
 import com.oodesigns.devicecomms.device.sensors.profile.TemperatureHumiditySensorProfile;
-import com.oodesigns.devicecomms.device.waveshare.analoginput.port.AnalogInputReader;
-import com.oodesigns.devicecomms.device.waveshare.analoginput.reading.AnalogChannelReading;
-import com.oodesigns.devicecomms.device.waveshare.analoginput.reading.AnalogInputSnapshot;
-import com.oodesigns.devicecomms.device.waveshare.analoginput.value.AnalogChannelNumber;
-import com.oodesigns.devicecomms.device.waveshare.analoginput.value.AnalogInputRangeMode;
-import com.oodesigns.devicecomms.device.waveshare.analoginput.value.CurrentMicroamps;
-import com.oodesigns.devicecomms.device.waveshare.analoginput.value.VoltageMillivolts;
 import com.oodesigns.devicecomms.domain.Response;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -35,15 +32,10 @@ import org.springframework.context.annotation.AnnotationConfigApplicationContext
 class SensorComponentsConfigurationTest {
     @Test
     void springInjectsSharedAnalogInputReaderIntoGenericSensorClasses() {
-        final AnalogInputReader inputStream = () -> CompletableFuture.completedFuture(
-                Response.success(new AnalogInputSnapshot(List.of(
-                        voltageReading(1, 5000), voltageReading(2, 7500),
-                        voltageReading(3, 5000), voltageReading(4, 5000),
-                        voltageReading(5, 0), voltageReading(6, 0),
-                        voltageReading(7, 0), voltageReading(8, 0)))));
+        final AnalogInputChannelPort inputStream = port(AnalogInputMode.VOLTAGE_ZERO_BASED, 5000, 7500, 5000, 5000, 0, 0, 0, 0);
 
         try (AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext()) {
-            context.registerBean(AnalogInputReader.class, () -> inputStream);
+            context.registerBean(AnalogInputChannelPort.class, () -> inputStream);
             context.registerBean(RoomSensorProfile.class, SensorComponentsConfigurationTest::voltageProfile);
             context.register(SensorComponentsConfiguration.class);
             context.refresh();
@@ -66,15 +58,10 @@ class SensorComponentsConfigurationTest {
 
     @Test
     void genericSensorsScaleCurrentSignalsWithoutVendorSpecificTypes() {
-        final AnalogInputReader inputStream = () -> CompletableFuture.completedFuture(
-                Response.success(new AnalogInputSnapshot(List.of(
-                        currentReading(1, 12000), currentReading(2, 12000),
-                        currentReading(3, 12000), currentReading(4, 12000),
-                        currentReading(5, 0), currentReading(6, 0),
-                        currentReading(7, 0), currentReading(8, 0)))));
+        final AnalogInputChannelPort inputStream = port(AnalogInputMode.CURRENT_OFFSET, 12000, 12000, 12000, 12000, 0, 0, 0, 0);
 
         try (AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext()) {
-            context.registerBean(AnalogInputReader.class, () -> inputStream);
+            context.registerBean(AnalogInputChannelPort.class, () -> inputStream);
             context.registerBean(RoomSensorProfile.class, SensorComponentsConfigurationTest::currentProfile);
             context.register(SensorComponentsConfiguration.class);
             context.refresh();
@@ -88,15 +75,10 @@ class SensorComponentsConfigurationTest {
 
     @Test
     void temperatureHumidityProfileWiresOnlyItsConfiguredChannels() {
-        final AnalogInputReader inputReader = () -> CompletableFuture.completedFuture(
-                Response.success(new AnalogInputSnapshot(List.of(
-                        voltageReading(1, 5000), voltageReading(2, 7500),
-                        voltageReading(3, 0), voltageReading(4, 0),
-                        voltageReading(5, 0), voltageReading(6, 0),
-                        voltageReading(7, 0), voltageReading(8, 0)))));
+        final AnalogInputChannelPort inputReader = port(AnalogInputMode.VOLTAGE_ZERO_BASED, 5000, 7500, 0, 0, 0, 0, 0, 0);
 
         try (AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext()) {
-            context.registerBean(AnalogInputReader.class, () -> inputReader);
+            context.registerBean(AnalogInputChannelPort.class, () -> inputReader);
             context.registerBean(TemperatureHumiditySensorProfile.class,
                     () -> profile("test-room", 1, 2, ElectricalSignalMode.VOLTAGE_0_TO_10));
             context.register(TemperatureHumiditySensorConfiguration.class);
@@ -112,15 +94,10 @@ class SensorComponentsConfigurationTest {
 
     @Test
     void temperatureHumidityProfileSupportsLoopPoweredCurrentOutputs() {
-        final AnalogInputReader inputReader = () -> CompletableFuture.completedFuture(
-                Response.success(new AnalogInputSnapshot(List.of(
-                        currentReading(1, 12000), currentReading(2, 12000),
-                        currentReading(3, 0), currentReading(4, 0),
-                        currentReading(5, 0), currentReading(6, 0),
-                        currentReading(7, 0), currentReading(8, 0)))));
+        final AnalogInputChannelPort inputReader = port(AnalogInputMode.CURRENT_OFFSET, 12000, 12000, 0, 0, 0, 0, 0, 0);
 
         try (AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext()) {
-            context.registerBean(AnalogInputReader.class, () -> inputReader);
+            context.registerBean(AnalogInputChannelPort.class, () -> inputReader);
             context.registerBean(TemperatureHumiditySensorProfile.class,
                     () -> profile("test-room", 1, 2, ElectricalSignalMode.CURRENT_4_TO_20));
             context.register(TemperatureHumiditySensorConfiguration.class);
@@ -137,24 +114,19 @@ class SensorComponentsConfigurationTest {
     @Test
     void temperatureHumidityProfileRejectsReusingOneOutputChannel() {
         assertThrows(IllegalArgumentException.class, () -> new TemperatureHumiditySensorProfile(
-                identity("temperature", "test-room"), new AnalogChannelNumber(1),
-                identity("humidity", "test-room"), new AnalogChannelNumber(1),
+                identity("temperature", "test-room"), new AnalogInputChannel(1),
+                identity("humidity", "test-room"), new AnalogInputChannel(1),
                 ElectricalSignalMode.VOLTAGE_0_TO_10));
     }
 
     @Test
     void springCreatesNamedHumidityInstancesAndReturnsIdentityWithEachReading() {
-        final AnalogInputReader inputReader = () -> CompletableFuture.completedFuture(
-                Response.success(new AnalogInputSnapshot(List.of(
-                        voltageReading(1, 5000), voltageReading(2, 7500),
-                        voltageReading(3, 2500), voltageReading(4, 2500),
-                        voltageReading(5, 0), voltageReading(6, 0),
-                        voltageReading(7, 0), voltageReading(8, 0)))));
+        final AnalogInputChannelPort inputReader = port(AnalogInputMode.VOLTAGE_ZERO_BASED, 5000, 7500, 2500, 2500, 0, 0, 0, 0);
         final SensorIdentity bathroomHumidity = identity("humidity", "bathroom");
         final SensorIdentity kitchenHumidity = identity("humidity", "kitchen");
 
         try (AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext()) {
-            context.registerBean(AnalogInputReader.class, () -> inputReader);
+            context.registerBean(AnalogInputChannelPort.class, () -> inputReader);
             context.registerBean("bathroomProfile", TemperatureHumiditySensorProfile.class,
                     () -> profile("bathroom", 1, 2, ElectricalSignalMode.VOLTAGE_0_TO_10));
             context.registerBean("kitchenProfile", TemperatureHumiditySensorProfile.class,
@@ -175,8 +147,7 @@ class SensorComponentsConfigurationTest {
 
         @Test
         void temperatureHumiditySensorsRejectDuplicateIdentities() {
-                final AnalogInputReader inputReader = () -> CompletableFuture.completedFuture(
-                                Response.success(new AnalogInputSnapshot(List.of())));
+                final AnalogInputChannelPort inputReader = port(AnalogInputMode.VOLTAGE_ZERO_BASED);
                 final List<TemperatureHumiditySensorProfile> profiles = List.of(
                                 profile("bathroom", 1, 2, ElectricalSignalMode.VOLTAGE_0_TO_10),
                                 profile("bathroom", 3, 4, ElectricalSignalMode.VOLTAGE_0_TO_10));
@@ -189,8 +160,8 @@ class SensorComponentsConfigurationTest {
                                                             final int humidityChannel,
                                                             final ElectricalSignalMode mode) {
         return new TemperatureHumiditySensorProfile(
-                identity("temperature", location), new AnalogChannelNumber(temperatureChannel),
-                identity("humidity", location), new AnalogChannelNumber(humidityChannel),
+                identity("temperature", location), new AnalogInputChannel(temperatureChannel),
+                identity("humidity", location), new AnalogInputChannel(humidityChannel),
                 mode);
     }
 
@@ -223,18 +194,13 @@ class SensorComponentsConfigurationTest {
                                                        final double physicalMinimum,
                                                        final double physicalMaximum) {
                 return new SensorChannelProfile(identity(name, "test-room"),
-                new AnalogChannelNumber(channel),
+                new AnalogInputChannel(channel),
                 new SensorSignalScale(mode,
                         new SensorMeasurementRange(physicalMinimum, physicalMaximum)));
     }
 
-    private static AnalogChannelReading voltageReading(final int channel, final int value) {
-        return new AnalogChannelReading(new AnalogChannelNumber(channel),
-                AnalogInputRangeMode.VOLTAGE_ZERO_BASED, new VoltageMillivolts(value));
-    }
-
-    private static AnalogChannelReading currentReading(final int channel, final int value) {
-        return new AnalogChannelReading(new AnalogChannelNumber(channel),
-                AnalogInputRangeMode.CURRENT_OFFSET, new CurrentMicroamps(value));
+    private static AnalogInputChannelPort port(final AnalogInputMode mode, final int... channelValues) {
+        return channel -> CompletableFuture.completedFuture(
+                Response.success(new AnalogInputReading(mode, channelValues[channel.value() - 1])));
     }
 }

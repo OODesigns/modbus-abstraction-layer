@@ -1,6 +1,6 @@
 package com.oodesigns.devicecomms.device.sensors.profile;
 
-import com.oodesigns.devicecomms.device.waveshare.analoginput.reading.AnalogChannelReading;
+import com.oodesigns.devicecomms.device.sensors.input.AnalogInputReading;
 import com.oodesigns.devicecomms.domain.Response;
 import com.oodesigns.devicecomms.device.sensors.reading.ScaledSensorMeasurement;
 import java.util.Objects;
@@ -15,7 +15,7 @@ public final class SensorSignalScale {
         this.measurementRange = Objects.requireNonNull(measurementRange, "measurementRange");
     }
 
-    public Response<ScaledSensorMeasurement> convert(final AnalogChannelReading reading) {
+    public Response<ScaledSensorMeasurement> convert(final AnalogInputReading reading) {
         if (reading == null) {
             return Response.failure("analog channel reading is required");
         }

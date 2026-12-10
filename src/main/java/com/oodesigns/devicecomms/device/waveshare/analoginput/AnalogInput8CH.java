@@ -2,6 +2,10 @@ package com.oodesigns.devicecomms.device.waveshare.analoginput;
 
 import com.oodesigns.devicecomms.adapter.modbus.HoldingRegisterPoint;
 import com.oodesigns.devicecomms.adapter.modbus.InputRegisterPoint;
+import com.oodesigns.devicecomms.device.sensors.input.AnalogInputChannel;
+import com.oodesigns.devicecomms.device.sensors.input.AnalogInputChannelPort;
+import com.oodesigns.devicecomms.device.sensors.input.AnalogInputMode;
+import com.oodesigns.devicecomms.device.sensors.input.AnalogInputReading;
 import com.oodesigns.devicecomms.device.waveshare.analoginput.profile.AnalogInputProfile;
 import com.oodesigns.devicecomms.device.waveshare.analoginput.profile.VoltageInputRange;
 import com.oodesigns.devicecomms.device.waveshare.analoginput.port.AnalogInputReader;
@@ -31,7 +35,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.CompletionStage;
 
-public final class AnalogInput8CH implements Device, AnalogInputReader {
+public final class AnalogInput8CH implements Device, AnalogInputReader, AnalogInputChannelPort {
     private record SensorReaderFailure(String details) {
         private SensorReaderFailure {
             if (details == null || details.isBlank()) {
@@ -84,6 +88,18 @@ public final class AnalogInput8CH implements Device, AnalogInputReader {
     }
 
     @Override
+    public CompletableFuture<Response<AnalogInputReading>> readChannel(final AnalogInputChannel channel) {
+        if (channel == null) {
+            return CompletableFuture.completedFuture(Response.failure("analog input channel is required"));
+        }
+        return readChannels().thenApply(result -> result.flatMap(snapshot -> snapshot.channels().stream()
+                .filter(reading -> reading.channel().value() == channel.value())
+                .findFirst()
+                .map(AnalogInput8CH::neutralReading)
+                .orElseGet(() -> Response.failure("configured sensor channel is missing"))));
+    }
+
+    @Override
     public CompletableFuture<Response<Void>> execute(final DeviceCommand command) {
         return completedFailure(new SensorReaderFailure("Waveshare analog input component is read-only"));
     }
@@ -95,6 +111,35 @@ public final class AnalogInput8CH implements Device, AnalogInputReader {
         } catch (final RuntimeException exception) {
             return failure(exception, new SensorReaderFailure("sensor connection could not be closed"));
         }
+    }
+
+    private static Response<AnalogInputReading> neutralReading(final AnalogChannelReading reading) {
+        return Response.success(new AnalogInputReading(
+                neutralMode(reading.rangeMode()), measurementValue(reading.measurement())));
+    }
+
+    private static AnalogInputMode neutralMode(final AnalogInputRangeMode mode) {
+        if (mode == AnalogInputRangeMode.VOLTAGE_ZERO_BASED) {
+            return AnalogInputMode.VOLTAGE_ZERO_BASED;
+        }
+        if (mode == AnalogInputRangeMode.VOLTAGE_OFFSET) {
+            return AnalogInputMode.VOLTAGE_OFFSET;
+        }
+        if (mode == AnalogInputRangeMode.CURRENT_ZERO_BASED) {
+            return AnalogInputMode.CURRENT_ZERO_BASED;
+        }
+        if (mode == AnalogInputRangeMode.CURRENT_OFFSET) {
+            return AnalogInputMode.CURRENT_OFFSET;
+        }
+        return AnalogInputMode.UNSCALED_CODE;
+    }
+
+    private static int measurementValue(final AnalogMeasurement measurement) {
+        return switch (measurement) {
+            case VoltageMillivolts voltage -> voltage.value();
+            case CurrentMicroamps current -> current.value();
+            case AdcScaleCode code -> code.value();
+        };
     }
 
     private static List<PointAddress<?>> requestedPoints() {
