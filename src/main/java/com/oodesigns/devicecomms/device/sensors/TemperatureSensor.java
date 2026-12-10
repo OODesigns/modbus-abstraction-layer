@@ -5,6 +5,7 @@ import com.oodesigns.devicecomms.device.sensors.profile.SensorMeasurementRange;
 import com.oodesigns.devicecomms.device.sensors.reading.RoomTemperatureCelsius;
 import com.oodesigns.devicecomms.device.sensors.reading.SensorChannelReader;
 import com.oodesigns.devicecomms.device.sensors.reading.SensorReading;
+import com.oodesigns.devicecomms.device.sensors.input.AnalogInputChannel;
 import com.oodesigns.devicecomms.device.sensors.input.AnalogInputChannelPort;
 import com.oodesigns.devicecomms.domain.Response;
 import java.util.Objects;
@@ -17,6 +18,10 @@ public final class TemperatureSensor {
     public TemperatureSensor(final AnalogInputChannelPort inputReader, final SensorChannelProfile channel) {
         this.inputReader = Objects.requireNonNull(inputReader, "inputReader");
         this.channel = Objects.requireNonNull(channel, "channel");
+        final Response<AnalogInputChannel> supported = inputReader.supportedChannel(channel.channel());
+        if (supported.status() != Response.Status.OK) {
+            throw new IllegalArgumentException(supported.details());
+        }
         requireRange(channel, 0, 50);
     }
 

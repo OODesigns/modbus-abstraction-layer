@@ -88,6 +88,14 @@ public final class AnalogInput8CH implements Device, AnalogInputReader, AnalogIn
     }
 
     @Override
+    public Response<AnalogInputChannel> supportedChannel(final AnalogInputChannel channel) {
+        if (channel.value() > CHANNELS.size()) {
+            return Response.failure("analog channel number must be from 1 to " + CHANNELS.size());
+        }
+        return Response.success(channel);
+    }
+
+    @Override
     public CompletableFuture<Response<AnalogInputReading>> readChannel(final AnalogInputChannel channel) {
         if (channel == null) {
             return CompletableFuture.completedFuture(Response.failure("analog input channel is required"));
