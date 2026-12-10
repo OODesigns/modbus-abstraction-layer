@@ -1,6 +1,6 @@
 package com.oodesigns.devicecomms.device.blauberg.command;
 
-import com.oodesigns.devicecomms.adapter.modbus.CoilPoint;
+import com.oodesigns.devicecomms.domain.communication.register.CoilPoint;
 import com.oodesigns.devicecomms.domain.value.StartAddress;
 
 public enum Sensor {

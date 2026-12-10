@@ -4,8 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import com.oodesigns.devicecomms.adapter.modbus.HoldingRegisterPoint;
-import com.oodesigns.devicecomms.adapter.modbus.InputRegisterPoint;
+import com.oodesigns.devicecomms.domain.communication.register.HoldingRegisterPoint;
+import com.oodesigns.devicecomms.domain.communication.register.InputRegisterPoint;
 import com.oodesigns.devicecomms.device.sensors.input.AnalogInputChannel;
 import com.oodesigns.devicecomms.device.sensors.input.AnalogInputMode;
 import com.oodesigns.devicecomms.device.sensors.input.AnalogInputReading;

@@ -11,15 +11,15 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 /**
- * Source scan guarding leak L-a: device classes must not name the Modbus adapter's transport keys or their raw strings.
+ * Source scan guarding leak L-a: device classes must not depend on the Modbus adapter package or its transport strings.
  */
 class DeviceTransportIndependenceTest {
     private static final Path DEVICE_SOURCES = Path.of("src/main/java/com/oodesigns/devicecomms/device");
     private static final List<String> FORBIDDEN = List.of(
-            "com.oodesigns.devicecomms.adapter.modbus.ModbusTransportKeys", "\"modbus-tcp\"", "\"modbus-rtu\"");
+            "com.oodesigns.devicecomms.adapter.modbus", "\"modbus-tcp\"", "\"modbus-rtu\"");
 
     @Test
-    void deviceSourcesDoNotReferenceAdapterTransportKeysOrTheirLiterals() throws IOException {
+    void deviceSourcesDoNotReferenceTheModbusAdapterPackageOrTransportLiterals() throws IOException {
         assertTrue(Files.isDirectory(DEVICE_SOURCES), "device sources not found from " + Path.of("").toAbsolutePath());
         final List<String> violations;
         try (Stream<Path> files = Files.walk(DEVICE_SOURCES)) {

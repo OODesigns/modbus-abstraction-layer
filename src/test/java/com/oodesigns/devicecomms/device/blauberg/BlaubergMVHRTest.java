@@ -5,9 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.oodesigns.devicecomms.adapter.modbus.CoilPoint;
-import com.oodesigns.devicecomms.adapter.modbus.HoldingRegisterPoint;
-import com.oodesigns.devicecomms.adapter.modbus.InputRegisterPoint;
+import com.oodesigns.devicecomms.domain.communication.register.CoilPoint;
+import com.oodesigns.devicecomms.domain.communication.register.HoldingRegisterPoint;
+import com.oodesigns.devicecomms.domain.communication.register.InputRegisterPoint;
 import com.oodesigns.devicecomms.device.blauberg.command.PresetAirflowSettings;
 import com.oodesigns.devicecomms.device.blauberg.command.Sensor;
 import com.oodesigns.devicecomms.device.blauberg.command.SetControllerPower;

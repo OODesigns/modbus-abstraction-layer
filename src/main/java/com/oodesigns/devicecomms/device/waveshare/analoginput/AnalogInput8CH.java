@@ -1,7 +1,7 @@
 package com.oodesigns.devicecomms.device.waveshare.analoginput;
 
-import com.oodesigns.devicecomms.adapter.modbus.HoldingRegisterPoint;
-import com.oodesigns.devicecomms.adapter.modbus.InputRegisterPoint;
+import com.oodesigns.devicecomms.domain.communication.register.HoldingRegisterPoint;
+import com.oodesigns.devicecomms.domain.communication.register.InputRegisterPoint;
 import com.oodesigns.devicecomms.device.sensors.input.AnalogInputChannel;
 import com.oodesigns.devicecomms.device.sensors.input.AnalogInputChannelPort;
 import com.oodesigns.devicecomms.device.sensors.input.AnalogInputMode;

@@ -1,6 +1,6 @@
 package com.oodesigns.devicecomms.device.blauberg.value;
 
-import com.oodesigns.devicecomms.adapter.modbus.HoldingRegisterPoint;
+import com.oodesigns.devicecomms.domain.communication.register.HoldingRegisterPoint;
 import com.oodesigns.devicecomms.domain.value.StartAddress;
 
 public enum FanPreset {

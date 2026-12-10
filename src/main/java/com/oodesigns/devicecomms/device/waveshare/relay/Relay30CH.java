@@ -1,6 +1,6 @@
 package com.oodesigns.devicecomms.device.waveshare.relay;
 
-import com.oodesigns.devicecomms.adapter.modbus.CoilPoint;
+import com.oodesigns.devicecomms.domain.communication.register.CoilPoint;
 import com.oodesigns.devicecomms.device.waveshare.relay.command.RelaySetting;
 import com.oodesigns.devicecomms.device.waveshare.relay.command.SetRelayState;
 import com.oodesigns.devicecomms.device.waveshare.relay.command.SetRelayStates;

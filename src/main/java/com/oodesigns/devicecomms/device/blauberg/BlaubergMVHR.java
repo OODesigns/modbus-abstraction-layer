@@ -1,8 +1,8 @@
 package com.oodesigns.devicecomms.device.blauberg;
 
-import com.oodesigns.devicecomms.adapter.modbus.CoilPoint;
-import com.oodesigns.devicecomms.adapter.modbus.HoldingRegisterPoint;
-import com.oodesigns.devicecomms.adapter.modbus.InputRegisterPoint;
+import com.oodesigns.devicecomms.domain.communication.register.CoilPoint;
+import com.oodesigns.devicecomms.domain.communication.register.HoldingRegisterPoint;
+import com.oodesigns.devicecomms.domain.communication.register.InputRegisterPoint;
 import com.oodesigns.devicecomms.device.blauberg.command.PresetAirflowSettings;
 import com.oodesigns.devicecomms.device.blauberg.command.SetControllerPower;
 import com.oodesigns.devicecomms.device.blauberg.command.SetFanMode;

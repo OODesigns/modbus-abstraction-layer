@@ -1,6 +1,6 @@
 package com.oodesigns.devicecomms.device.waveshare.analogoutput;
 
-import com.oodesigns.devicecomms.adapter.modbus.HoldingRegisterPoint;
+import com.oodesigns.devicecomms.domain.communication.register.HoldingRegisterPoint;
 import com.oodesigns.devicecomms.device.waveshare.analogoutput.command.AnalogOutputSetting;
 import com.oodesigns.devicecomms.device.waveshare.analogoutput.command.SetAnalogOutput;
 import com.oodesigns.devicecomms.device.waveshare.analogoutput.command.SetAnalogOutputs;
