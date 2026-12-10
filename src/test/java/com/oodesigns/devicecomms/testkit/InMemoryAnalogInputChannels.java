@@ -9,7 +9,9 @@ import com.oodesigns.devicecomms.domain.value.StartAddress;
  */
 public final class InMemoryAnalogInputChannels {
     public static final int VOLTAGE_ZERO_BASED_MODE = 0;
+    public static final int VOLTAGE_OFFSET_MODE = 1;
     public static final int CURRENT_OFFSET_MODE = 3;
+    public static final int UNSUPPORTED_MODE = 5;
 
     private static final int CHANNEL_COUNT = 8;
     private static final int RANGE_REGISTER_BASE = 0x1000;
