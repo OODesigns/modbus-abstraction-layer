@@ -11,29 +11,39 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 /**
- * Source scan guarding leak L-a: device classes must not depend on the Modbus adapter package or its transport strings.
+ * Source scans guarding leak L-a: device and domain classes must not depend on adapter packages or transport strings.
  */
 class DeviceTransportIndependenceTest {
     private static final Path DEVICE_SOURCES = Path.of("src/main/java/com/oodesigns/devicecomms/device");
+    private static final Path DOMAIN_SOURCES = Path.of("src/main/java/com/oodesigns/devicecomms/domain");
     private static final List<String> FORBIDDEN = List.of(
             "com.oodesigns.devicecomms.adapter.modbus", "\"modbus-tcp\"", "\"modbus-rtu\"");
 
+    private static final List<String> FORBIDDEN_IN_DOMAIN = List.of("com.oodesigns.devicecomms.adapter.");
+
     @Test
     void deviceSourcesDoNotReferenceTheModbusAdapterPackageOrTransportLiterals() throws IOException {
-        assertTrue(Files.isDirectory(DEVICE_SOURCES), "device sources not found from " + Path.of("").toAbsolutePath());
-        final List<String> violations;
-        try (Stream<Path> files = Files.walk(DEVICE_SOURCES)) {
-            violations = files.filter(file -> file.toString().endsWith(".java"))
-                    .flatMap(DeviceTransportIndependenceTest::violationsIn)
-                    .toList();
-        }
-        assertEquals(List.of(), violations);
+        assertEquals(List.of(), violations(DEVICE_SOURCES, FORBIDDEN));
     }
 
-    private static Stream<String> violationsIn(final Path file) {
+    @Test
+    void domainSourcesDoNotReferenceAnyAdapterPackage() throws IOException {
+        assertEquals(List.of(), violations(DOMAIN_SOURCES, FORBIDDEN_IN_DOMAIN));
+    }
+
+    private static List<String> violations(final Path sources, final List<String> forbidden) throws IOException {
+        assertTrue(Files.isDirectory(sources), sources + " not found from " + Path.of("").toAbsolutePath());
+        try (Stream<Path> files = Files.walk(sources)) {
+            return files.filter(file -> file.toString().endsWith(".java"))
+                    .flatMap(file -> violationsIn(file, forbidden))
+                    .toList();
+        }
+    }
+
+    private static Stream<String> violationsIn(final Path file, final List<String> forbidden) {
         try {
             final String source = Files.readString(file);
-            return FORBIDDEN.stream().filter(source::contains).map(forbidden -> file + " -> " + forbidden);
+            return forbidden.stream().filter(source::contains).map(match -> file + " -> " + match);
         } catch (final IOException exception) {
             return Stream.of(file + " -> unreadable: " + exception.getMessage());
         }
