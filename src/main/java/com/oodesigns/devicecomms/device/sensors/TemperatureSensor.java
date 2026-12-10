@@ -9,6 +9,7 @@ import com.oodesigns.devicecomms.device.sensors.input.AnalogInputChannel;
 import com.oodesigns.devicecomms.device.sensors.input.AnalogInputChannelPort;
 import com.oodesigns.devicecomms.domain.Response;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
 public final class TemperatureSensor {
@@ -19,9 +20,9 @@ public final class TemperatureSensor {
         this.inputReader = Objects.requireNonNull(inputReader, "inputReader");
         this.channel = Objects.requireNonNull(channel, "channel");
         final Response<AnalogInputChannel> supported = inputReader.supportedChannel(channel.channel());
-        if (supported.status() != Response.Status.OK) {
-            throw new IllegalArgumentException(supported.details());
-        }
+        Optional.of(supported)
+                .filter(result -> result.status() == Response.Status.OK)
+                .orElseThrow(() -> new IllegalArgumentException(supported.details()));
         requireRange(channel, 0, 50);
     }
 

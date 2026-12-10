@@ -31,6 +31,7 @@ import com.oodesigns.devicecomms.domain.value.StartAddress;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.CompletionStage;
@@ -89,10 +90,10 @@ public final class AnalogInput8CH implements Device, AnalogInputReader, AnalogIn
 
     @Override
     public Response<AnalogInputChannel> supportedChannel(final AnalogInputChannel channel) {
-        if (channel.value() > CHANNELS.size()) {
-            return Response.failure("analog channel number must be from 1 to " + CHANNELS.size());
-        }
-        return Response.success(channel);
+        return Optional.of(channel)
+                .filter(candidate -> candidate.value() <= CHANNELS.size())
+                .map(Response::success)
+                .orElseGet(() -> Response.failure("analog channel number must be from 1 to " + CHANNELS.size()));
     }
 
     @Override
