@@ -1,6 +1,6 @@
 package com.oodesigns.devicecomms.device.waveshare.analogoutput.profile;
 
-import com.oodesigns.devicecomms.adapter.modbus.ModbusTransportKeys;
+import com.oodesigns.devicecomms.domain.communication.ModbusTransportKeys;
 import com.oodesigns.devicecomms.domain.connection.SerialEndpoint;
 import com.oodesigns.devicecomms.domain.device.ConfigLoader;
 import com.oodesigns.devicecomms.domain.value.BaudRate;
@@ -22,7 +22,7 @@ public final class WaveshareAnalogOutputProfile {
         Objects.requireNonNull(config, "config");
         final Map<String, Object> values = config.values();
         final Object transport = values.get("transport");
-        if (!(transport instanceof String transportName) || !transportName.equals("modbus-rtu")) {
+        if (!(transport instanceof String transportName) || !transportName.equals(ModbusTransportKeys.RTU.value())) {
             throw new IllegalArgumentException("Waveshare analog output requires modbus-rtu transport");
         }
         final Object serialPort = values.get("serialPort");

@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.oodesigns.devicecomms.adapter.modbus.ModbusTransportKeys;
+import com.oodesigns.devicecomms.domain.communication.ModbusTransportKeys;
 import com.oodesigns.devicecomms.device.blauberg.configuration.BlaubergMVHRPlugin;
 import com.oodesigns.devicecomms.domain.Response;
 import com.oodesigns.devicecomms.domain.communication.CommunicationClient;

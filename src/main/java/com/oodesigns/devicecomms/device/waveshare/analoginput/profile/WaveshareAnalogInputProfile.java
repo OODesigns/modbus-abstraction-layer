@@ -1,6 +1,6 @@
 package com.oodesigns.devicecomms.device.waveshare.analoginput.profile;
 
-import com.oodesigns.devicecomms.adapter.modbus.ModbusTransportKeys;
+import com.oodesigns.devicecomms.domain.communication.ModbusTransportKeys;
 import com.oodesigns.devicecomms.device.waveshare.analoginput.value.ModuleRevision;
 import com.oodesigns.devicecomms.domain.connection.SerialEndpoint;
 import com.oodesigns.devicecomms.domain.device.ConfigLoader;
@@ -18,7 +18,7 @@ public final class WaveshareAnalogInputProfile {
         Objects.requireNonNull(config, "config");
         final Map<String, Object> values = config.values();
         final Object rawTransport = values.get("transport");
-        if (!(rawTransport instanceof String transport) || !transport.equals("modbus-rtu")) {
+        if (!(rawTransport instanceof String transport) || !transport.equals(ModbusTransportKeys.RTU.value())) {
             throw new IllegalArgumentException("Waveshare Analog Input 8CH requires modbus-rtu transport");
         }
         final Object rawSerialPort = values.get("serialPort");

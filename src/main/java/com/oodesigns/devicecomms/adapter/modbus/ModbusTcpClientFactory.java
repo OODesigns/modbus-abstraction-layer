@@ -1,5 +1,6 @@
 package com.oodesigns.devicecomms.adapter.modbus;
 
+import com.oodesigns.devicecomms.domain.communication.ModbusTransportKeys;
 import com.oodesigns.devicecomms.domain.Response;
 import com.oodesigns.devicecomms.domain.communication.CommunicationClient;
 import com.oodesigns.devicecomms.domain.communication.CommunicationClientFactory;

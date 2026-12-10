@@ -1,6 +1,6 @@
 package com.oodesigns.devicecomms.device.waveshare.relay.profile;
 
-import com.oodesigns.devicecomms.adapter.modbus.ModbusTransportKeys;
+import com.oodesigns.devicecomms.domain.communication.ModbusTransportKeys;
 import com.oodesigns.devicecomms.domain.connection.NetworkEndpoint;
 import com.oodesigns.devicecomms.domain.device.ConfigLoader;
 import com.oodesigns.devicecomms.domain.value.IPAddress;
@@ -18,7 +18,7 @@ public final class WaveshareRelayProfile {
         Objects.requireNonNull(config, "config");
         final Map<String, Object> values = config.values();
         final Object transport = values.get("transport");
-        if (!(transport instanceof String transportName) || !transportName.equals("modbus-tcp")) {
+        if (!(transport instanceof String transportName) || !transportName.equals(ModbusTransportKeys.TCP.value())) {
             throw new IllegalArgumentException("Waveshare relay profile requires modbus-tcp transport");
         }
         final Object host = values.get("host");

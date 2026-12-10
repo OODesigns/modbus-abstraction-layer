@@ -1,6 +1,5 @@
-package com.oodesigns.devicecomms.adapter.modbus;
+package com.oodesigns.devicecomms.domain.communication;
 
-import com.oodesigns.devicecomms.domain.communication.TransportKey;
 
 public final class ModbusTransportKeys {
     public static final TransportKey TCP = new TransportKey("modbus-tcp");
