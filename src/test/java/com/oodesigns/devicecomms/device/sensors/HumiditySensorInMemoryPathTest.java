@@ -19,6 +19,8 @@ import com.oodesigns.devicecomms.device.waveshare.analoginput.value.VoltageMilli
 import com.oodesigns.devicecomms.device.waveshare.analoginput.value.AnalogChannelNumber;
 import com.oodesigns.devicecomms.device.waveshare.analoginput.value.ModuleRevision;
 import com.oodesigns.devicecomms.domain.Response;
+import com.oodesigns.devicecomms.domain.communication.CommunicationClient;
+import com.oodesigns.devicecomms.testkit.FailingCommunicationClient;
 import com.oodesigns.devicecomms.testkit.InMemoryAnalogInputChannels;
 import com.oodesigns.devicecomms.testkit.InMemoryCommunicationClient;
 import org.junit.jupiter.api.Test;
@@ -162,16 +164,88 @@ class HumiditySensorInMemoryPathTest {
         assertEquals("unsupported Waveshare channel range code: 5", result.details());
     }
 
+    @Test
+    void exceptionThrownByTheClientIsReportedWithItsMessage() {
+        final FailingCommunicationClient client =
+                FailingCommunicationClient.throwingOnRead(new IllegalStateException("fake transport fault"));
+
+        final Response<SensorReading<RoomHumidityPercent>> result =
+                sensor(client, ElectricalSignalMode.CURRENT_4_TO_20).read().join();
+
+        assertEquals(Response.Status.EXCEPTION, result.status());
+        assertEquals("fake transport fault", result.details());
+    }
+
+    @Test
+    void exceptionallyCompletedClientReadIsReportedWithItsMessage() {
+        final FailingCommunicationClient client =
+                FailingCommunicationClient.failingFutureOnRead(new IllegalStateException("fake async fault"));
+
+        final Response<SensorReading<RoomHumidityPercent>> result =
+                sensor(client, ElectricalSignalMode.CURRENT_4_TO_20).read().join();
+
+        assertEquals(Response.Status.EXCEPTION, result.status());
+        assertEquals("fake async fault", result.details());
+    }
+
+    @Test
+    void clientExceptionWithoutAMessageFallsBackToTheReaderFailure() {
+        final FailingCommunicationClient client =
+                FailingCommunicationClient.throwingOnRead(new IllegalStateException());
+
+        final Response<SensorReading<RoomHumidityPercent>> result =
+                sensor(client, ElectricalSignalMode.CURRENT_4_TO_20).read().join();
+
+        assertEquals(Response.Status.EXCEPTION, result.status());
+        assertEquals("eight-channel input read failed", result.details());
+    }
+
+    @Test
+    void revisionAOffsetVoltageAcceptsItsRangeBoundaries() {
+        final InMemoryCommunicationClient minimumClient = connectedClient();
+        InMemoryAnalogInputChannels.seedAll(minimumClient, InMemoryAnalogInputChannels.VOLTAGE_OFFSET_MODE, 1000);
+        final InMemoryCommunicationClient maximumClient = connectedClient();
+        InMemoryAnalogInputChannels.seedAll(maximumClient, InMemoryAnalogInputChannels.VOLTAGE_OFFSET_MODE, 5000);
+
+        final Response<AnalogInputSnapshot> minimum = revisionAReader(minimumClient).readChannels().join();
+        final Response<AnalogInputSnapshot> maximum = revisionAReader(maximumClient).readChannels().join();
+
+        assertEquals(Response.Status.OK, minimum.status());
+        assertEquals(AnalogInputRangeMode.VOLTAGE_OFFSET, minimum.value().channels().getFirst().rangeMode());
+        assertEquals(new VoltageMillivolts(1000), minimum.value().channels().getFirst().measurement());
+        assertEquals(Response.Status.OK, maximum.status());
+        assertEquals(new VoltageMillivolts(5000), maximum.value().channels().getFirst().measurement());
+    }
+
+    @Test
+    void revisionAOffsetVoltageRejectsValuesOutsideItsRange() {
+        final InMemoryCommunicationClient belowClient = connectedClient();
+        InMemoryAnalogInputChannels.seedAll(belowClient, InMemoryAnalogInputChannels.VOLTAGE_OFFSET_MODE, 999);
+        final InMemoryCommunicationClient aboveClient = connectedClient();
+        InMemoryAnalogInputChannels.seedAll(aboveClient, InMemoryAnalogInputChannels.VOLTAGE_OFFSET_MODE, 5001);
+
+        final Response<AnalogInputSnapshot> below = revisionAReader(belowClient).readChannels().join();
+        final Response<AnalogInputSnapshot> above = revisionAReader(aboveClient).readChannels().join();
+
+        assertEquals(Response.Status.EXCEPTION, below.status());
+        assertEquals("channel 1: voltage value is outside the configured channel range", below.details());
+        assertEquals(Response.Status.EXCEPTION, above.status());
+        assertEquals("channel 1: voltage value is outside the configured channel range", above.details());
+    }
+
     private static InMemoryCommunicationClient connectedClient() {
         final InMemoryCommunicationClient client = new InMemoryCommunicationClient();
         client.connect().join();
         return client;
     }
 
-    private static HumiditySensor sensor(final InMemoryCommunicationClient client,
+    private static HumiditySensor sensor(final CommunicationClient client,
                                          final ElectricalSignalMode electricalMode) {
-        final AnalogInput8CH reader = new AnalogInput8CH(client, new AnalogInputProfile(ModuleRevision.A));
-        return new HumiditySensor(reader, profile(electricalMode));
+        return new HumiditySensor(revisionAReader(client), profile(electricalMode));
+    }
+
+    private static AnalogInput8CH revisionAReader(final CommunicationClient client) {
+        return new AnalogInput8CH(client, new AnalogInputProfile(ModuleRevision.A));
     }
 
     private static AnalogInput8CH revisionBReader(final InMemoryCommunicationClient client) {
