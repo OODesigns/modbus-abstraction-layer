@@ -63,6 +63,7 @@ class HumiditySensorInMemoryPathTest {
                 sensor(client, ElectricalSignalMode.CURRENT_4_TO_20).read().join();
 
         assertEquals(Response.Status.EXCEPTION, result.status());
+        assertEquals("client is disconnected", result.details());
     }
 
     @Test
@@ -73,6 +74,7 @@ class HumiditySensorInMemoryPathTest {
                 sensor(client, ElectricalSignalMode.CURRENT_4_TO_20).read().join();
 
         assertEquals(Response.Status.EXCEPTION, result.status());
+        assertEquals("point has no in-memory value", result.details());
     }
 
     @Test
@@ -84,6 +86,7 @@ class HumiditySensorInMemoryPathTest {
                 sensor(client, ElectricalSignalMode.CURRENT_4_TO_20).read().join();
 
         assertEquals(Response.Status.EXCEPTION, result.status());
+        assertEquals("channel 1: 4-20 mA input is below its minimum value", result.details());
     }
 
     @Test
@@ -95,6 +98,7 @@ class HumiditySensorInMemoryPathTest {
                 sensor(client, ElectricalSignalMode.CURRENT_4_TO_20).read().join();
 
         assertEquals(Response.Status.EXCEPTION, result.status());
+        assertEquals("analog channel is configured for a different electrical range", result.details());
     }
 
     private static InMemoryCommunicationClient connectedClient() {
