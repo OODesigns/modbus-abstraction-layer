@@ -7,25 +7,36 @@ import com.oodesigns.devicecomms.domain.communication.PointSnapshot;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Supplier;
 
 /**
- * Test-only client whose reads fail with a supplied exception, either thrown directly or as a failed future.
+ * Test-only client whose reads fail: by throwing, by a failed future, or by returning no future or no result.
  */
 public final class FailingCommunicationClient implements CommunicationClient {
-    private final RuntimeException readFault;
-    private final boolean throwSynchronously;
+    private final Supplier<CompletableFuture<Response<PointSnapshot>>> readBehaviour;
 
-    private FailingCommunicationClient(final RuntimeException readFault, final boolean throwSynchronously) {
-        this.readFault = Objects.requireNonNull(readFault, "readFault");
-        this.throwSynchronously = throwSynchronously;
+    private FailingCommunicationClient(final Supplier<CompletableFuture<Response<PointSnapshot>>> readBehaviour) {
+        this.readBehaviour = Objects.requireNonNull(readBehaviour, "readBehaviour");
     }
 
     public static FailingCommunicationClient throwingOnRead(final RuntimeException readFault) {
-        return new FailingCommunicationClient(readFault, true);
+        Objects.requireNonNull(readFault, "readFault");
+        return new FailingCommunicationClient(() -> {
+            throw readFault;
+        });
     }
 
     public static FailingCommunicationClient failingFutureOnRead(final RuntimeException readFault) {
-        return new FailingCommunicationClient(readFault, false);
+        Objects.requireNonNull(readFault, "readFault");
+        return new FailingCommunicationClient(() -> CompletableFuture.failedFuture(readFault));
+    }
+
+    public static FailingCommunicationClient returningNullFutureOnRead() {
+        return new FailingCommunicationClient(() -> null);
+    }
+
+    public static FailingCommunicationClient completingWithNullOnRead() {
+        return new FailingCommunicationClient(() -> CompletableFuture.completedFuture(null));
     }
 
     @Override
@@ -45,10 +56,7 @@ public final class FailingCommunicationClient implements CommunicationClient {
 
     @Override
     public CompletableFuture<Response<PointSnapshot>> read(final List<PointAddress<?>> points) {
-        if (throwSynchronously) {
-            throw readFault;
-        }
-        return CompletableFuture.failedFuture(readFault);
+        return readBehaviour.get();
     }
 
     @Override

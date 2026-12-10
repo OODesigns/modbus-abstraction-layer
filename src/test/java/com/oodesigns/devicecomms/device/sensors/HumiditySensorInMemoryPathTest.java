@@ -233,6 +233,26 @@ class HumiditySensorInMemoryPathTest {
         assertEquals("channel 1: voltage value is outside the configured channel range", above.details());
     }
 
+    @Test
+    void clientReturningNoReadFutureFallsBackToTheReaderFailure() {
+        final Response<SensorReading<RoomHumidityPercent>> result = sensor(
+                FailingCommunicationClient.returningNullFutureOnRead(), ElectricalSignalMode.CURRENT_4_TO_20)
+                .read().join();
+
+        assertEquals(Response.Status.EXCEPTION, result.status());
+        assertEquals("eight-channel input read failed", result.details());
+    }
+
+    @Test
+    void clientReadCompletingWithNoResultFallsBackToTheReaderFailure() {
+        final Response<SensorReading<RoomHumidityPercent>> result = sensor(
+                FailingCommunicationClient.completingWithNullOnRead(), ElectricalSignalMode.CURRENT_4_TO_20)
+                .read().join();
+
+        assertEquals(Response.Status.EXCEPTION, result.status());
+        assertEquals("eight-channel input read failed", result.details());
+    }
+
     private static InMemoryCommunicationClient connectedClient() {
         final InMemoryCommunicationClient client = new InMemoryCommunicationClient();
         client.connect().join();
